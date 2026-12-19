@@ -1,3 +1,4 @@
+import {comparePapersByCitations} from './public/tree.mjs';
 const OA='https://api.openalex.org/works', CR='https://api.crossref.org/works', SS='https://api.semanticscholar.org/graph/v1/paper';
 const SF='paperId,externalIds,title,year,authors,venue,url,openAccessPdf,citationCount,referenceCount';
 const cache=new Map(), TTL=30*60*1000;
@@ -63,11 +64,12 @@ async function oaNeighbors(r,direction,cap,s){
   const x=await get(OA,'',{filter:'cites:'+w.oa,per_page:cap,sort:'cited_by_count:desc'},s);
   return {self:w,items:x.results.map(fromOA),total:x.meta?.count??w.citations};
  }
- const refs=asArray(w.raw.oa),selected=refs.slice(0,cap).map(oaId).filter(Boolean);
- if(!selected.length)return {self:w,items:[],total:w.references??0};
- const result=await get(OA,'',{filter:'openalex:'+selected.join('|'),per_page:cap},s);
- const map=new Map(result.results.map(x=>[oaId(x.id),fromOA(x)]));
- return {self:w,items:selected.map(id=>map.get(id)||record({oa:id,title:'OpenAlex '+id,source:'OpenAlex',unresolved:true})),total:Math.max(refs.length,w.references||0)};
+ const refs=asArray(w.raw.oa);
+ if(!refs.length)return {self:w,items:[],total:w.references??0};
+ // Ask OpenAlex to rank the complete indexed reference set before applying
+ // the retrieval cap, rather than selecting an arbitrary prefix of IDs.
+ const result=await get(OA,'',{filter:'cited_by:'+w.oa,per_page:cap,sort:'cited_by_count:desc'},s);
+ return {self:w,items:result.results.map(fromOA),total:Math.max(refs.length,w.references||0,result.meta?.count||0)};
 }
 async function crNeighbors(r,direction,cap,s){
  if(direction==='citing')throw new Error('Crossref does not provide citing-paper lists');
@@ -102,12 +104,12 @@ export async function neighbors(r,direction,cap,provider,signal){
   try{const val=await fn(r,direction,cap,signal);results.push(val);r=merge(r,val.self);if(provider!=='combined'&&val.items.length)break}
   catch(e){if(signal?.aborted)throw signal.reason;warnings.push(shortErr(e))}
  }
- const all=uniq(results.flatMap(x=>x.items));
+ const all=uniq(results.flatMap(x=>x.items)).sort(comparePapersByCitations);
  const total=Math.max(all.length,...results.map(x=>x.total||0));
  return {self:r,items:all.slice(0,cap),total,limited:total>cap||all.length>cap||results.some(x=>x.more),incomplete:total>all.length&&all.length<cap,warnings,ok:results.length>0};
 }
 export async function buildGraph(roots,options,signal,fetchNeighbors=neighbors){
- const {depth=2,breadth=12,maxNodes=150,direction='references',provider='auto'}=options;
+ const {depth=2,breadth=50,maxNodes=150,direction='references',provider='auto'}=options;
  const nodes=[],links=[],aliases=new Map(),edgeIds=new Set(),warnings=new Set(),q=[];
  const add=(r,level)=>{
   const old=ids(r).map(k=>aliases.get(k)).find(Boolean);
@@ -129,7 +131,7 @@ export async function buildGraph(roots,options,signal,fetchNeighbors=neighbors){
    n.paper=merge(n.paper,x.self);ids(n.paper).forEach(k=>aliases.set(k,n));n.knownChildren=x.total;
    x.warnings.forEach(w=>warnings.add(w));
    n.status=!x.ok?'unavailable':x.limited?'branch limit':x.incomplete?'partial index':x.items.length?'expanded':'no indexed links';
-   for(const child of x.items){const c=add(child,n.level+1);if(!c){n.status='node limit';continue}const k=n.id+'\0'+c.id;if(!edgeIds.has(k)){links.push({source:n.id,target:c.id});edgeIds.add(k)}}
+   for(const child of [...x.items].sort(comparePapersByCitations)){const c=add(child,n.level+1);if(!c){n.status='node limit';continue}const k=n.id+'\0'+c.id;if(!edgeIds.has(k)){links.push({source:n.id,target:c.id});edgeIds.add(k)}}
   }
  }
  return {roots:rootIds,nodes:nodes.map(n=>({...n,paper:clean(n.paper)})),links,warnings:[...warnings],options:{depth,breadth,maxNodes,direction,provider}};

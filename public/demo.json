@@ -8,7 +8,7 @@
       "id": "demo:0",
       "level": 0,
       "status": "expanded",
-      "knownChildren": 4,
+      "knownChildren": 22,
       "paper": {
         "id": "demo:0",
         "title": "Mapping complex networks",
@@ -17,8 +17,8 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
-        "references": 4,
+        "citations": 483,
+        "references": 22,
         "sources": [
           "Synthetic example"
         ],
@@ -32,7 +32,7 @@
       "id": "demo:1",
       "level": 0,
       "status": "expanded",
-      "knownChildren": 4,
+      "knownChildren": 13,
       "paper": {
         "id": "demo:1",
         "title": "Attention in scientific discovery",
@@ -41,8 +41,8 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
-        "references": 4,
+        "citations": 620,
+        "references": 13,
         "sources": [
           "Synthetic example"
         ],
@@ -65,7 +65,7 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
+        "citations": 757,
         "references": 3,
         "sources": [
           "Synthetic example"
@@ -89,7 +89,7 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
+        "citations": 894,
         "references": 3,
         "sources": [
           "Synthetic example"
@@ -113,7 +113,7 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
+        "citations": 1031,
         "references": 3,
         "sources": [
           "Synthetic example"
@@ -137,7 +137,7 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
+        "citations": 1168,
         "references": 2,
         "sources": [
           "Synthetic example"
@@ -161,7 +161,7 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
+        "citations": 1305,
         "references": 0,
         "sources": [
           "Synthetic example"
@@ -185,7 +185,7 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
+        "citations": 1442,
         "references": 1,
         "sources": [
           "Synthetic example"
@@ -209,7 +209,7 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
+        "citations": 1579,
         "references": 0,
         "sources": [
           "Synthetic example"
@@ -233,7 +233,7 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
+        "citations": 1716,
         "references": 2,
         "sources": [
           "Synthetic example"
@@ -257,7 +257,7 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
+        "citations": 1853,
         "references": 1,
         "sources": [
           "Synthetic example"
@@ -281,7 +281,7 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
+        "citations": 1990,
         "references": 2,
         "sources": [
           "Synthetic example"
@@ -305,7 +305,7 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
+        "citations": 2127,
         "references": 0,
         "sources": [
           "Synthetic example"
@@ -329,7 +329,7 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
+        "citations": 2264,
         "references": 1,
         "sources": [
           "Synthetic example"
@@ -353,7 +353,7 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
+        "citations": 2401,
         "references": 0,
         "sources": [
           "Synthetic example"
@@ -377,7 +377,7 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
+        "citations": 148,
         "references": 0,
         "sources": [
           "Synthetic example"
@@ -401,7 +401,7 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
+        "citations": 285,
         "references": 0,
         "sources": [
           "Synthetic example"
@@ -425,7 +425,439 @@
           "Example Author"
         ],
         "venue": "Illustrative data",
-        "citations": null,
+        "citations": 422,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:18",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:18",
+        "title": "A survey of network science",
+        "year": 2005,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 288,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:19",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:19",
+        "title": "Methods for evaluating graph models",
+        "year": 2006,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 485,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:20",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:20",
+        "title": "Learning representations from structure",
+        "year": 2007,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 682,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:21",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:21",
+        "title": "Theory of distributed networks",
+        "year": 2008,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 879,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:22",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:22",
+        "title": "Modeling scientific relationships",
+        "year": 2009,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 1076,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:23",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:23",
+        "title": "Graphs in information systems",
+        "year": 2010,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 1273,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:24",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:24",
+        "title": "Connectivity and information flow",
+        "year": 2011,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 1470,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:25",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:25",
+        "title": "Statistical models of complex systems",
+        "year": 2012,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 1667,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:26",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:26",
+        "title": "Research collaboration networks",
+        "year": 2013,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 1864,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:27",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:27",
+        "title": "Analysis of large-scale graphs",
+        "year": 2014,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 2061,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:28",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:28",
+        "title": "Inference on graph structures",
+        "year": 2015,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 2258,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:29",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:29",
+        "title": "Citation distributions in scholarly work",
+        "year": 2016,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 55,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:30",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:30",
+        "title": "Comparative network analysis",
+        "year": 2017,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 252,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:31",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:31",
+        "title": "Scientific discovery and knowledge graphs",
+        "year": 2018,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 449,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:32",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:32",
+        "title": "Information diffusion models",
+        "year": 2019,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 646,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:33",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:33",
+        "title": "Structure of academic communities",
+        "year": 2005,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 843,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:34",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:34",
+        "title": "Measuring network centrality",
+        "year": 2006,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 1040,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:35",
+      "level": 1,
+      "status": "no indexed links",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:35",
+        "title": "Learning with sparse graph data",
+        "year": 2007,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": 1237,
         "references": 0,
         "sources": [
           "Synthetic example"
@@ -541,12 +973,120 @@
     {
       "source": "demo:13",
       "target": "demo:17"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:18"
+    },
+    {
+      "source": "demo:1",
+      "target": "demo:18"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:19"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:20"
+    },
+    {
+      "source": "demo:1",
+      "target": "demo:20"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:21"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:22"
+    },
+    {
+      "source": "demo:1",
+      "target": "demo:22"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:23"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:24"
+    },
+    {
+      "source": "demo:1",
+      "target": "demo:24"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:25"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:26"
+    },
+    {
+      "source": "demo:1",
+      "target": "demo:26"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:27"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:28"
+    },
+    {
+      "source": "demo:1",
+      "target": "demo:28"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:29"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:30"
+    },
+    {
+      "source": "demo:1",
+      "target": "demo:30"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:31"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:32"
+    },
+    {
+      "source": "demo:1",
+      "target": "demo:32"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:33"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:34"
+    },
+    {
+      "source": "demo:1",
+      "target": "demo:34"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:35"
     }
   ],
   "warnings": [],
   "options": {
     "depth": 3,
-    "breadth": 12,
+    "breadth": 50,
     "maxNodes": 150,
     "direction": "references",
     "provider": "demo"

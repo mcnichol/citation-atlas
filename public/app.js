@@ -1,3 +1,4 @@
+import { adjacency, project, pageTree, PAGE_SIZE } from './tree.mjs';
 const $=id=>document.getElementById(id);
 const D=d3;
 let mode='single',selected=[],graph=null,demo=false,controller=null,searchController=null,fitters=[];
@@ -16,7 +17,7 @@ function renderSelection(){
  $('build').firstChild.textContent=mode==='single'?'Build citation tree ':'Compare citation trees ';
 }
 $('depth').oninput=()=>$('depthValue').textContent=$('depth').value+' levels';$('breadth').oninput=()=>$('breadthValue').textContent=$('breadth').value;
-$('direction').onchange=()=>{document.querySelector('label[for="breadth"]').textContent=$('direction').value==='citing'?'Citing papers per paper':'References per paper';const opt=[...$('provider').options].find(o=>o.value==='Crossref');opt.disabled=$('direction').value==='citing';if(opt.disabled&&$('provider').value==='Crossref')$('provider').value='auto'};
+$('direction').onchange=()=>{document.querySelector('label[for="breadth"]').textContent=$('direction').value==='citing'?'Retrieve citing papers per paper':'Retrieve references per paper';const opt=[...$('provider').options].find(o=>o.value==='Crossref');opt.disabled=$('direction').value==='citing';if(opt.disabled&&$('provider').value==='Crossref')$('provider').value='auto'};
 async function api(path,opts){const res=await fetch(path,opts);const data=await res.json();if(!res.ok)throw Error(data.error||'Request failed');return data}
 $('searchForm').onsubmit=async e=>{
  e.preventDefault();const query=$('query').value.trim();if(!query)return;
@@ -44,17 +45,6 @@ $('build').onclick=async()=>{
  finally{if(controller===local){controller=null;renderSelection();$('cancel').hidden=true}}
 };
 $('cancel').onclick=()=>controller?.abort();
-function adjacency(g){const m=new Map();for(const e of g.links){if(!m.has(e.source))m.set(e.source,[]);m.get(e.source).push(e.target)}return m}
-function project(root,adj,nodes,limit){
- const seen=new Set(),levels=new Map();let deepest=0;
- // Breadth-first projection ensures the first occurrence is at shortest root distance.
- const top={id:root,depth:0,children:[]},queue=[top];seen.add(root);levels.set(0,1);
- for(let i=0;i<queue.length;i++){
-  const n=queue[i];if(n.depth>=limit)continue;
-  for(const id of adj.get(n.id)||[]){if(!nodes.has(id))continue;const repeat=seen.has(id);const c={id,depth:n.depth+1,repeat,children:[]};n.children.push(c);if(!repeat){seen.add(id);queue.push(c);levels.set(c.depth,(levels.get(c.depth)||0)+1);deepest=Math.max(deepest,c.depth)}}
- }
- return {top,seen,deepest,width:Math.max(1,...levels.values())};
-}
 function details(n,shared,repeat){
  $('detail').hidden=false;const p=n.paper;const body=$('detailBody');body.replaceChildren(make('h3','',p.title));
  const meta=[p.year,p.venue].filter(Boolean).join(' · ');if(meta)body.append(make('p','',meta));
@@ -69,12 +59,192 @@ function details(n,shared,repeat){
  if(demo)body.append(make('p','','Example data is synthetic, not a real bibliographic record.'));body.append(links);
 }
 $('closeDetail').onclick=()=>$('detail').hidden=true;
+// A vertical tree shows one ranked page of siblings per parent. Zoom and page
+// state are local to each comparison panel.
+function renderPanelTree(svg, projection, nodes, shared, minus, plus, focusRoot) {
+  const pages = new Map();
+  const layer = svg.append('g');
+  const layout = D.tree().nodeSize([158, 112]);
+  const cardWidth = 142;
+  const cardHeight = 66;
+  let bounds, hierarchy;
+  const verticalLink = D.linkVertical().x(point => point.x).y(point => point.y);
+  function semanticZoom(scale) {
+    const compact = scale < 0.65;
+    layer.classed('compact-tree', compact);
+    // In an overview the horizontal scale can be very small. Retain a useful
+    // vertical gap so levels and links don't collapse into one narrow strip.
+    const gap = Math.max(112, 65 / scale);
+    layer.selectAll('g.node').attr('transform', node =>
+      'translate(' + node.x + ',' + node.depth * gap + ')');
+    layer.selectAll('path.link').attr('d', link => verticalLink({
+      source: { x: link.source.x, y: link.source.depth * gap + cardHeight / 2 },
+      target: { x: link.target.x, y: link.target.depth * gap - cardHeight / 2 }
+    }));
+    layer.selectAll('.node-rank')
+      .attr('x', compact ? 0 : -cardWidth / 2 + 8)
+      .attr('y', compact ? Math.min(13, 3 / scale) : -17)
+      .attr('text-anchor', compact ? 'middle' : 'start')
+      .style('font-size', compact ? Math.min(11 / scale, 45) + 'px' : null);
+    layer.selectAll('.pager-symbol')
+      .attr('y', compact ? Math.min(13, 3 / scale) : -4)
+      .style('font-size', compact ? Math.min(20 / scale, 56) + 'px' : null);
+  }
+  const zoom = D.zoom().scaleExtent([0.015, 4]).on('zoom', event => {
+    layer.attr('transform', event.transform);
+    semanticZoom(event.transform.k);
+  });
+  svg.call(zoom);
+  minus.onclick = () => svg.call(zoom.scaleBy, 1 / 1.35);
+  plus.onclick = () => svg.call(zoom.scaleBy, 1.35);
+  focusRoot.onclick = () => {
+    const width = svg.node().clientWidth || 500;
+    // Root-centered readable detail; Fit view restores the ranked overview.
+    svg.call(zoom.transform, D.zoomIdentity.translate(width / 2, 52).scale(1));
+  };
+
+  function render(anchorKey) {
+    const old = hierarchy?.descendants().find(node => node.data.key === anchorKey);
+    const transform = D.zoomTransform(svg.node());
+    hierarchy = D.hierarchy(pageTree(projection.top, pages));
+    layout(hierarchy);
+    const descendants = hierarchy.descendants();
+    bounds = {
+      left: D.min(descendants, node => node.x) - cardWidth / 2 - 18,
+      right: D.max(descendants, node => node.x) + cardWidth / 2 + 18,
+      top: -cardHeight / 2 - 18,
+      bottom: D.max(descendants, node => node.y) + cardHeight / 2 + 18
+    };
+    layer.selectAll('path.link').data(hierarchy.links(), link => link.target.data.key)
+      .join('path')
+      .attr('class', link => 'link' + (link.target.data.repeat || link.target.data.pager ? ' repeat' : ''))
+      .attr('d', link => verticalLink({
+        source: { x: link.source.x, y: link.source.y + cardHeight / 2 },
+        target: { x: link.target.x, y: link.target.y - cardHeight / 2 }
+      }));
+
+    function activate(node) {
+      if (node.data.pager) {
+        pages.set(node.data.parentKey, node.data.page);
+        render(node.data.parentKey);
+        // Put the first newly shown ranked paper where keyboard users can find it.
+        const next = layer.selectAll('g.node').filter(d =>
+          d.parent?.data.key === node.data.parentKey && !d.data.pager).node();
+        next?.focus({ preventScroll: true });
+      } else {
+        details(nodes.get(node.data.id), shared.has(node.data.id), node.data.repeat);
+      }
+    }
+    function label(node) {
+      if (node.data.pager) return (node.data.direction === 'next' ? 'Next' : 'Previous')
+        + ' ' + Math.min(PAGE_SIZE, node.data.remaining) + ' papers, '
+        + node.data.remaining + ' in this direction';
+      const paper = nodes.get(node.data.id).paper;
+      return (node.data.ordinal ? 'Rank ' + node.data.ordinal + ': ' : '') + paper.title
+        + (paper.citations == null ? ', citation count unknown' : ', ' + number(paper.citations) + ' citations');
+    }
+    const groups = layer.selectAll('g.node').data(descendants, node => node.data.key)
+      .join('g')
+      .attr('class', node => {
+        if (node.data.pager) return 'node pager';
+        const record = nodes.get(node.data.id);
+        return 'node paper-node' + (node.depth === 0 ? ' root-node' : '')
+          + (shared.has(node.data.id) ? ' shared-node' : '')
+          + (node.data.repeat ? ' repeated-node' : '')
+          + (!['expanded', 'no indexed links'].includes(record.status) ? ' limited-node' : '');
+      })
+      .attr('data-rank', node => node.data.ordinal || null)
+      .attr('data-paper-id', node => node.data.id || null)
+      .attr('data-page-direction', node => node.data.pager ? node.data.direction : null)
+      .attr('transform', node => 'translate(' + node.x + ',' + node.y + ')')
+      .attr('tabindex', 0).attr('role', 'button').attr('aria-label', label)
+      .on('click', (event, node) => { event.stopPropagation(); activate(node); })
+      .on('keydown', (event, node) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          activate(node);
+        }
+      });
+
+    groups.each(function(node) {
+      const group = D.select(this);
+      group.selectAll('*').remove();
+      group.append('rect').attr('class', 'node-card').attr('x', -cardWidth / 2)
+        .attr('y', -cardHeight / 2).attr('width', cardWidth).attr('height', cardHeight).attr('rx', 8);
+      group.append('title').text(label(node));
+      if (node.data.pager) {
+        group.append('text').attr('class', 'pager-symbol').attr('text-anchor', 'middle')
+          .attr('y', -4).text('…');
+        group.append('text').attr('class', 'node-meta').attr('text-anchor', 'middle')
+          .attr('y', 14).text(node.data.direction === 'next'
+            ? 'Next ' + Math.min(PAGE_SIZE, node.data.remaining) + ' · ' + node.data.remaining + ' left'
+            : 'Previous ' + Math.min(PAGE_SIZE, node.data.remaining));
+        return;
+      }
+      const record = nodes.get(node.data.id);
+      const paper = record.paper;
+      group.append('text').attr('class', 'node-rank').attr('x', -cardWidth / 2 + 8).attr('y', -17)
+        .text(node.data.ordinal ? '#' + node.data.ordinal : 'ROOT');
+      group.append('text').attr('class', 'node-count').attr('x', cardWidth / 2 - 8)
+        .attr('text-anchor', 'end').attr('y', -17)
+        .text(paper.citations == null ? 'Citations —' : number(paper.citations) + ' cited');
+      const words = paper.title.split(/\s+/);
+      const lines = [''];
+      for (const word of words) {
+        const line = lines[lines.length - 1];
+        if ((line + ' ' + word).trim().length <= 23) {
+          lines[lines.length - 1] = (line + ' ' + word).trim();
+        } else if (!line) {
+          lines[lines.length - 1] = short(word, 23);
+        } else if (lines.length < 2) {
+          lines.push(short(word, 23));
+        } else {
+          lines[1] = short(lines[1] + ' ' + word, 23);
+          break;
+        }
+      }
+      group.append('text').attr('class', 'node-title').attr('x', 0)
+        .attr('text-anchor', 'middle').attr('y', -2)
+        .selectAll('tspan').data(lines).join('tspan')
+        .attr('x', 0).attr('dy', (_, index) => index === 0 ? 0 : 12).text(line => line);
+      const status = node.data.repeat ? 'Repeated' : shared.has(node.data.id) ? 'Shared'
+        : record.status === 'expanded' || record.status === 'no indexed links' ? '' : record.status;
+      group.append('text').attr('class', 'node-meta').attr('text-anchor', 'middle').attr('y', 26)
+        .text(short([paper.year, status].filter(Boolean).join(' · '), 26));
+    });
+
+    semanticZoom(transform.k);
+    // Keep the parent fixed on screen when its sibling page changes.
+    if (old) {
+      const current = descendants.find(node => node.data.key === anchorKey);
+      if (current) svg.call(zoom.transform, D.zoomIdentity
+        .translate(transform.x + (old.x - current.x) * transform.k,
+          transform.y + (old.y - current.y) * transform.k).scale(transform.k));
+    }
+  }
+  render();
+  const dimensions = () => ({
+    width: svg.node().clientWidth || 500, height: svg.node().clientHeight || 510,
+    treeWidth: bounds.right - bounds.left, treeHeight: bounds.bottom - bounds.top
+  });
+  const measure = () => {
+    const { width, height, treeWidth, treeHeight } = dimensions();
+    return Math.max(0.015, Math.min(1, (width - 12) / treeWidth, (height - 12) / treeHeight));
+  };
+  const fit = scale => {
+    const { width, treeWidth } = dimensions();
+    svg.call(zoom.transform, D.zoomIdentity
+      .translate((width - treeWidth * scale) / 2 - bounds.left * scale, 6 - bounds.top * scale)
+      .scale(scale));
+  };
+  fitters.push({ measure, fit });
+}
 function renderGraph(){
  $('detail').hidden=true;const g=graph, nodes=new Map(g.nodes.map(n=>[n.id,n])),adj=adjacency(g),projections=g.roots.map(id=>project(id,adj,nodes,g.options.depth)),occ=new Map();
  projections.forEach(p=>p.seen.forEach(id=>occ.set(id,(occ.get(id)||0)+1)));
  const shared=new Set([...occ].filter(([,v])=>v>1).map(([id])=>id));
  $('viewTitle').textContent=g.roots.length>1?'Citation comparison':'Citation map';
- $('viewSubtitle').textContent=(demo?'Synthetic example · ':'')+(g.options.direction==='citing'?'Incoming citations (cited by)':'Outgoing citations (references)')+' · '+g.options.depth+' levels max · '+g.options.breadth+' links per paper';
+ $('viewSubtitle').textContent=(demo?'Synthetic example · ':'')+(g.options.direction==='citing'?'Incoming citations (cited by)':'Outgoing citations (references)')+' · '+g.options.depth+' levels max · '+g.options.breadth+' retrieved per paper · ranked by citation count';
  const capped=g.nodes.filter(n=>['branch limit','node limit','unavailable','partial index'].includes(n.status)).length;
  let notes=[];if(demo)notes.push('Illustrative dataset only. Search for a paper to retrieve live scholarly data.');else if(capped||g.warnings.length)notes.push('Partial coverage: '+capped+' papers limited or unavailable. '+g.warnings.join(' · '));if(g.options.provider==='combined')notes.push('Combined sources are deduplicated where identifiers match; missing identifiers can cause duplicates.');
  notice(notes.join('\n'));
@@ -82,18 +252,10 @@ function renderGraph(){
  for(const [value,label] of stats){const cell=make('div','stat');cell.append(make('b','',number(value)),make('span','',label));$('stats').append(cell)}
  const host=$('graphs');host.replaceChildren();host.style.setProperty('--cols',g.roots.length>2?2:g.roots.length);fitters=[];
  for(let i=0;i<projections.length;i++){
-  const p=projections[i],rootNode=nodes.get(g.roots[i]),panel=make('div','graphPanel'),head=make('div','panelHead');const title=make('strong','',rootNode.paper.title);title.title=rootNode.paper.title;const meta=make('div');for(const t of [p.seen.size+' papers',p.deepest+' levels','Breadth '+p.width])meta.append(make('span','',t));const panelInfo=make('div','panelInfo');panelInfo.append(title,meta);const zoomBtns=make('div','zoomButtons');const minus=make('button','outline','−'),plus=make('button','outline','+');minus.setAttribute('aria-label','Zoom out '+rootNode.paper.title);plus.setAttribute('aria-label','Zoom in '+rootNode.paper.title);zoomBtns.append(minus,plus);head.append(panelInfo,zoomBtns);panel.append(head);host.append(panel);
+  const p=projections[i],rootNode=nodes.get(g.roots[i]),panel=make('div','graphPanel'),head=make('div','panelHead');const title=make('strong','',rootNode.paper.title);title.title=rootNode.paper.title;const meta=make('div');for(const t of [p.seen.size+' papers',p.deepest+' levels','Breadth '+p.width])meta.append(make('span','',t));const panelInfo=make('div','panelInfo');panelInfo.append(title,meta);const zoomBtns=make('div','zoomButtons');const minus=make('button','outline','−'),plus=make('button','outline','+'),focusRoot=make('button','outline','Root');focusRoot.setAttribute('aria-label','Focus root at readable zoom for '+rootNode.paper.title);minus.setAttribute('aria-label','Zoom out '+rootNode.paper.title);plus.setAttribute('aria-label','Zoom in '+rootNode.paper.title);zoomBtns.append(focusRoot,minus,plus);head.append(panelInfo,zoomBtns);panel.append(head);host.append(panel);
   const svg=D.select(panel).append('svg').attr('class','chart').attr('role','img').attr('aria-label','Interactive citation tree for '+rootNode.paper.title);
-  const layer=svg.append('g');const hierarchy=D.hierarchy(p.top);D.tree().nodeSize([45,195])(hierarchy);
-  const desc=hierarchy.descendants(),minX=D.min(desc,d=>d.x),maxX=D.max(desc,d=>d.x),maxY=D.max(desc,d=>d.y),maxLabel=178;
-  const zoom=D.zoom().scaleExtent([.02,4]).on('zoom',e=>layer.attr('transform',e.transform));svg.call(zoom);minus.onclick=()=>svg.call(zoom.scaleBy,1/1.35);plus.onclick=()=>svg.call(zoom.scaleBy,1.35);
-  const measure=()=>{const width=svg.node().clientWidth||500,height=svg.node().clientHeight||510,bw=maxY+maxLabel+35,bh=Math.max(65,maxX-minX+70);return Math.max(.02,Math.min(1,(width-20)/bw,(height-16)/bh))};const fit=scale=>{const width=svg.node().clientWidth||500,height=svg.node().clientHeight||510,bw=maxY+maxLabel+35,bh=Math.max(65,maxX-minX+70),x=(width-bw*scale)/2+16*scale,y=(height-bh*scale)/2+(35-minX)*scale;svg.call(zoom.transform,D.zoomIdentity.translate(x,y).scale(scale))};fitters.push({measure,fit});
-  layer.selectAll('path').data(hierarchy.links()).join('path').attr('class',d=>'link'+(d.target.data.repeat?' repeat':'')).attr('d',D.linkHorizontal().x(d=>d.y).y(d=>d.x));
-  const gs=layer.selectAll('g.node').data(desc).join('g').attr('class','node').attr('transform',d=>'translate('+d.y+','+d.x+')').attr('tabindex',0).attr('role','button').attr('aria-label',d=>nodes.get(d.data.id).paper.title).on('click',(e,d)=>{e.stopPropagation();details(nodes.get(d.data.id),shared.has(d.data.id),d.data.repeat)}).on('keydown',(e,d)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();details(nodes.get(d.data.id),shared.has(d.data.id),d.data.repeat)}});
-  gs.append('circle').attr('r',d=>d.depth===0?8:5.5).attr('fill',d=>d.depth===0?'#19786f':d.data.repeat?'white':shared.has(d.data.id)?'#fff4e2':nodes.get(d.data.id).status==='expanded'||nodes.get(d.data.id).status==='no indexed links'?'#e2f1ed':'#e9eeee').attr('stroke',d=>d.depth===0?'#19786f':d.data.repeat?'#98a5ac':shared.has(d.data.id)?'#a65a20':nodes.get(d.data.id).status==='expanded'||nodes.get(d.data.id).status==='no indexed links'?'#75aaa2':'#a3aeae').attr('stroke-width',2).attr('stroke-dasharray',d=>d.data.repeat?'2 2':null);
-  gs.append('text').attr('x',12).attr('y',-4).attr('font-weight',d=>d.depth===0?700:500).text(d=>short(nodes.get(d.data.id).paper.title,29));
-  gs.append('text').attr('class','year').attr('x',12).attr('y',10).text(d=>{const n=nodes.get(d.data.id);return [n.paper.year,d.data.repeat?'Repeated':shared.has(n.id)?'Shared':n.status==='depth limit'?'Depth limit':n.status==='node limit'?'Node limit':n.status==='branch limit'?'Branch limit':n.status==='unavailable'?'Unavailable':n.status==='partial index'?'Partial index':null].filter(Boolean).join(' · ')});
-  gs.append('title').text(d=>nodes.get(d.data.id).paper.title+' · '+nodes.get(d.data.id).status);
+  renderPanelTree(svg, p, nodes, shared, minus, plus, focusRoot);
+
  }
  fitAll();
  $('export').disabled=false;$('reset').disabled=false;$('graphStatus').textContent=demo?'Example data':capped?'Partial result':'Graph ready';

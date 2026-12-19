@@ -36,7 +36,7 @@ API keys stay on the Node server; do not share the .env file. Keys and service q
 - Select the matching article from the search results. A title search may return several plausible matches.
 - Choose **References · backward** to map papers cited by the root paper and then papers cited by those papers. Or choose **Cited by · forward** to map papers that cite the root, then papers citing those papers.
 - Set recursion depth (1–5), maximum links per expanded paper (1–100) and the global unique-paper budget (10–600 via API; 50–600 in UI). Start small. Click **Build citation tree**.
-- Drag to pan, scroll to zoom, or click **Fit view**. Select a node for paper metadata and publisher/DOI/open-access links when available. Google Scholar is offered as a search link, not a scraped data source.
+- The root is at the top of the vertical tree. Siblings are ranked by indexed citation count (highest first, unknown counts last). Each parent shows up to 15 papers at a time; select the ellipsis for the next or previous page. Ranking and pagination operate on the retrieved graph, independently of its retrieval limits. Drag to pan, scroll to zoom, or click **Fit view**. Select a node for paper metadata and publisher/DOI/open-access links when available. Google Scholar is offered as a search link, not a scraped data source.
 - Export the full returned graph, root IDs, papers, links, expansion statuses and limits as JSON.
 
 ## Compare
@@ -50,7 +50,7 @@ The node budget is shared among all roots and applied breadth-first, so a capped
 - **Automatic fallback:** prioritize OpenAlex, fall back to Crossref for references and Semantic Scholar for either direction if no indexed links are obtained. Search combines results from available sources. Automatic mode is not an exhaustive union.
 - **Combine available indexes:** query all applicable sources for each expanded work and deduplicate known identifiers. This is slower and can consume more API quota. Each provider is limited to the selected fan-out; the merged set is then capped globally per paper.
 - **Specific providers:** choose OpenAlex, Semantic Scholar, or Crossref. Crossref only returns deposited references, not lists of papers citing a target.
-- OpenAlex lists indexed references and supports a citing-work filter. The app batch-fetches selected reference metadata. For forward searches, OpenAlex sorts by citation count before applying the branch cap; other providers' response order can differ.
+- OpenAlex lists indexed references and supports a citing-work filter. For both directions, OpenAlex requests descending citation count before applying the branch cap. Other providers may return a bounded subset without citation counts for every reference; retrieved records are sorted and unknown counts appear last.
 - Bibliographic records with missing DOI/IDs may be shown as unresolved references. For Crossref references with a known article title but no ID, the server attempts exact normalized title matching with year checks. Some papers remain unidentified; matching is best-effort. It is not a PDF reference parser.
 - No scholarly service indexes every reference. Citation counts can differ among providers and may be missing. Displayed depth and breadth represent **observed, bounded coverage**, not definitive research impact. DOI/OpenAlex/Semantic Scholar IDs are used for deduplication when available; aliases learned late or lacking IDs may still produce duplicates.
 - Providers may return incomplete pages, throttle requests, require keys, or be offline. The app flags unavailable/limited branches and keeps the partial data. The request timeout is three minutes; reduce settings or configure keys if requests time out. A missing reading URL does not mean a work does not exist. Publisher links may lead to paywalled articles; open-access links are included when indexed.
@@ -66,7 +66,7 @@ The node budget is shared among all roots and applied breadth-first, so a capped
 - `public/demo.json` — clearly labeled synthetic sample graph
 - `test/graph.test.mjs` — Node built-in automated tests
 
-Run `npm test` or `node --test` to check normalization, recursion, shared roots, repeated/cyclic references, traversal limits and provider failures. No external API calls are required for these tests.
+Run `npm test` or `node --test` to check normalization, recursion, shared roots, repeated/cyclic references, traversal limits, ranking, pagination and provider failures. No external API calls are required for these tests.
 
 ## API endpoints
 
