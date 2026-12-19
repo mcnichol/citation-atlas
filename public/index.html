@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Citation Atlas — Research relationships</title><link rel="stylesheet" href="/style.css"><script defer src="/d3.js"></script><script type="module" src="/app.js"></script></head>
+<body>
+<header class="top"><div class="brand"><span class="logo"><svg viewBox="0 0 40 40" fill="none"><path d="M9 20h9m0 0 10-11M18 20l10 11" stroke="currentColor" stroke-width="2.5"/><circle cx="9" cy="20" r="4" fill="currentColor"/><circle cx="18" cy="20" r="3" fill="currentColor"/><circle cx="30" cy="8" r="4" fill="currentColor"/><circle cx="30" cy="32" r="4" fill="currentColor"/></svg></span><div><strong>Citation Atlas</strong><small>Research relationships</small></div></div><nav class="mode" aria-label="Visualization mode"><button id="single" class="active">Explore</button><button id="compare">Compare</button></nav><button class="outline" id="demo">Load example</button></header>
+<main>
+<section class="intro"><div><div class="eyebrow">LITERATURE EXPLORER</div><h1>Follow the research.</h1><p>Trace a paper’s references, discover its foundations, and compare research lineages.</p></div><div class="index"><span class="dot"></span> OpenAlex <span>·</span> Crossref <span>·</span> Semantic Scholar</div></section>
+<div class="workspace">
+<aside class="sidebar">
+<section><div class="section-title"><h2>Source papers</h2><span id="rootCount" class="count">0 / 1</span></div>
+<form id="searchForm"><label for="query">DOI, article title or link</label><div class="search"><input id="query" placeholder="e.g. 10.1038/nature14539" required maxlength="1000"><button class="searchBtn" aria-label="Search papers" title="Search papers"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="6"/><path d="m15 15 5 5"/></svg></button></div></form>
+<div id="searchStatus" class="muted" role="status"></div><div id="results"></div><div id="selected"></div>
+</section>
+<section><h2>Traversal</h2><label for="direction">Citation direction</label><select id="direction"><option value="references">References · backward</option><option value="citing">Cited by · forward</option></select><label for="provider">Data source</label><select id="provider"><option value="auto">Automatic fallback</option><option value="combined">Combine available indexes</option><option>OpenAlex</option><option>Crossref</option><option>Semantic Scholar</option></select>
+<div class="rangeHead"><label for="depth">Depth</label><output id="depthValue">2 levels</output></div><input type="range" id="depth" min="1" max="5" value="2"><div class="rangeEnds"><span>1</span><span>5</span></div>
+<div class="rangeHead"><label for="breadth">References per paper</label><output id="breadthValue">12</output></div><input type="range" id="breadth" min="1" max="100" value="12"><div class="rangeEnds"><span>1</span><span>100</span></div>
+<label for="budget">Maximum unique papers</label><select id="budget"><option>50</option><option selected>150</option><option>300</option><option>600</option></select>
+<button id="build" class="primary" disabled>Build citation tree <span>↗</span></button><button id="cancel" class="outline" hidden>Cancel request</button><p class="note">Larger searches may take longer and be limited by provider quotas.</p>
+</section>
+<section class="legend"><h2>Reading the graph</h2><div><i class="legendRoot"></i> Root paper</div><div><i class="legendNode"></i> Indexed paper</div><div><i class="legendShared"></i> Shared across trees</div><div><i class="legendRepeat"></i> Repeated / cycle link</div><div><i class="legendLimit"></i> Unexpanded or limited</div></section>
+</aside>
+<section class="visual">
+<div class="visualHead"><div><h2 id="viewTitle">Citation map</h2><p id="viewSubtitle">Select a source paper to explore its citation network.</p></div><div class="actions"><button class="outline" id="export" disabled>↓ JSON</button><button class="outline" id="reset" disabled>Fit view</button></div></div>
+<div id="notice" role="status" hidden></div>
+<div id="stats" class="stats" hidden></div>
+<div id="graphs" class="graphs"><div class="empty"><svg viewBox="0 0 440 240" aria-hidden="true"><g fill="none" stroke="#cbd9d9" stroke-width="1.7"><path d="M70 120 C125 120 120 55 180 55 S230 22 310 22"/><path d="M70 120 C125 120 120 185 180 185 S230 218 310 218"/><path d="M180 55 C235 55 230 88 310 88"/><path d="M180 185 C235 185 230 152 310 152"/><path d="M310 22h55M310 88h55M310 152h55M310 218h55"/></g><g fill="#e0eeec" stroke="#80acaa" stroke-width="2"><circle cx="180" cy="55" r="8"/><circle cx="180" cy="185" r="8"/><circle cx="310" cy="22" r="6"/><circle cx="310" cy="88" r="6"/><circle cx="310" cy="152" r="6"/><circle cx="310" cy="218" r="6"/></g><circle cx="70" cy="120" r="13" fill="#19786f"/><g fill="#dce7e7"><circle cx="365" cy="22" r="4"/><circle cx="365" cy="88" r="4"/><circle cx="365" cy="152" r="4"/><circle cx="365" cy="218" r="4"/></g></svg><h3>Every paper has a history.</h3><p>Find an article and build a citation tree, or load an example to explore the visualization.</p><button class="primary" id="emptyDemo">Explore example</button></div></div>
+<div class="graphFooter"><span>Scroll to zoom · Drag to pan · Select a node for details</span><span id="graphStatus">Ready</span></div>
+<aside id="detail" hidden><div class="section-title"><h2>Paper details</h2><button class="close" id="closeDetail" aria-label="Close details">×</button></div><div id="detailBody"></div></aside>
+</section>
+</div>
+<footer>Local research tool <span>•</span> Coverage depends on scholarly index availability. Graphs are bounded by your settings.</footer>
+</main>
+</body></html>

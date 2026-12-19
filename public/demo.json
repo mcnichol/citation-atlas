@@ -1,0 +1,554 @@
+{
+  "roots": [
+    "demo:0",
+    "demo:1"
+  ],
+  "nodes": [
+    {
+      "id": "demo:0",
+      "level": 0,
+      "status": "expanded",
+      "knownChildren": 4,
+      "paper": {
+        "id": "demo:0",
+        "title": "Mapping complex networks",
+        "year": 2025,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 4,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:1",
+      "level": 0,
+      "status": "expanded",
+      "knownChildren": 4,
+      "paper": {
+        "id": "demo:1",
+        "title": "Attention in scientific discovery",
+        "year": 2024,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 4,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:2",
+      "level": 1,
+      "status": "expanded",
+      "knownChildren": 3,
+      "paper": {
+        "id": "demo:2",
+        "title": "Network structure and dynamics",
+        "year": 2019,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 3,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:3",
+      "level": 1,
+      "status": "expanded",
+      "knownChildren": 3,
+      "paper": {
+        "id": "demo:3",
+        "title": "Learning from linked data",
+        "year": 2018,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 3,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:4",
+      "level": 1,
+      "status": "expanded",
+      "knownChildren": 3,
+      "paper": {
+        "id": "demo:4",
+        "title": "Graph representation methods",
+        "year": 2021,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 3,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:5",
+      "level": 1,
+      "status": "expanded",
+      "knownChildren": 2,
+      "paper": {
+        "id": "demo:5",
+        "title": "Paths through knowledge",
+        "year": 2020,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 2,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:6",
+      "level": 2,
+      "status": "depth limit",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:6",
+        "title": "Statistical foundations",
+        "year": 2015,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:7",
+      "level": 2,
+      "status": "expanded",
+      "knownChildren": 1,
+      "paper": {
+        "id": "demo:7",
+        "title": "Community structure",
+        "year": 2014,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 1,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:8",
+      "level": 2,
+      "status": "depth limit",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:8",
+        "title": "Embedding connected systems",
+        "year": 2017,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:9",
+      "level": 1,
+      "status": "expanded",
+      "knownChildren": 2,
+      "paper": {
+        "id": "demo:9",
+        "title": "Patterns of scientific influence",
+        "year": 2020,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 2,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:10",
+      "level": 2,
+      "status": "expanded",
+      "knownChildren": 1,
+      "paper": {
+        "id": "demo:10",
+        "title": "Spectral graph methods",
+        "year": 2015,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 1,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:11",
+      "level": 1,
+      "status": "expanded",
+      "knownChildren": 2,
+      "paper": {
+        "id": "demo:11",
+        "title": "Information retrieval",
+        "year": 2018,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 2,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:12",
+      "level": 2,
+      "status": "depth limit",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:12",
+        "title": "Iterative learning algorithms",
+        "year": 2017,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:13",
+      "level": 2,
+      "status": "expanded",
+      "knownChildren": 1,
+      "paper": {
+        "id": "demo:13",
+        "title": "Probabilistic graph models",
+        "year": 2016,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 1,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:14",
+      "level": 2,
+      "status": "depth limit",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:14",
+        "title": "Measuring research impact",
+        "year": 2015,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:15",
+      "level": 2,
+      "status": "depth limit",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:15",
+        "title": "A unified view of networks",
+        "year": 2014,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:16",
+      "level": 3,
+      "status": "depth limit",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:16",
+        "title": "Network motifs",
+        "year": 2013,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    },
+    {
+      "id": "demo:17",
+      "level": 3,
+      "status": "depth limit",
+      "knownChildren": 0,
+      "paper": {
+        "id": "demo:17",
+        "title": "Foundations of inference",
+        "year": 2012,
+        "authors": [
+          "Example Author"
+        ],
+        "venue": "Illustrative data",
+        "citations": null,
+        "references": 0,
+        "sources": [
+          "Synthetic example"
+        ],
+        "doi": null,
+        "url": null,
+        "openUrl": null,
+        "unresolved": false
+      }
+    }
+  ],
+  "links": [
+    {
+      "source": "demo:0",
+      "target": "demo:2"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:3"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:4"
+    },
+    {
+      "source": "demo:0",
+      "target": "demo:5"
+    },
+    {
+      "source": "demo:1",
+      "target": "demo:4"
+    },
+    {
+      "source": "demo:1",
+      "target": "demo:5"
+    },
+    {
+      "source": "demo:1",
+      "target": "demo:9"
+    },
+    {
+      "source": "demo:1",
+      "target": "demo:11"
+    },
+    {
+      "source": "demo:2",
+      "target": "demo:6"
+    },
+    {
+      "source": "demo:2",
+      "target": "demo:7"
+    },
+    {
+      "source": "demo:2",
+      "target": "demo:10"
+    },
+    {
+      "source": "demo:3",
+      "target": "demo:8"
+    },
+    {
+      "source": "demo:3",
+      "target": "demo:11"
+    },
+    {
+      "source": "demo:3",
+      "target": "demo:12"
+    },
+    {
+      "source": "demo:4",
+      "target": "demo:8"
+    },
+    {
+      "source": "demo:4",
+      "target": "demo:10"
+    },
+    {
+      "source": "demo:4",
+      "target": "demo:13"
+    },
+    {
+      "source": "demo:5",
+      "target": "demo:6"
+    },
+    {
+      "source": "demo:5",
+      "target": "demo:14"
+    },
+    {
+      "source": "demo:9",
+      "target": "demo:14"
+    },
+    {
+      "source": "demo:9",
+      "target": "demo:15"
+    },
+    {
+      "source": "demo:11",
+      "target": "demo:6"
+    },
+    {
+      "source": "demo:11",
+      "target": "demo:12"
+    },
+    {
+      "source": "demo:7",
+      "target": "demo:16"
+    },
+    {
+      "source": "demo:10",
+      "target": "demo:17"
+    },
+    {
+      "source": "demo:13",
+      "target": "demo:17"
+    }
+  ],
+  "warnings": [],
+  "options": {
+    "depth": 3,
+    "breadth": 12,
+    "maxNodes": 150,
+    "direction": "references",
+    "provider": "demo"
+  }
+}

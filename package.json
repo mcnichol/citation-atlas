@@ -1,0 +1,14 @@
+{
+  "name": "citation-atlas",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Local D3 scholarly citation explorer",
+  "engines": {
+    "node": ">=20.12"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test"
+  }
+}
