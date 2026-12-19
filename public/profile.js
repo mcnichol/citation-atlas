@@ -49,7 +49,7 @@ const groupNames = [
 function metricCard(metric, source, retrievedAt) {
   const card = el('article', 'metricCard');
   card.append(el('div', 'metricLabel', metric.label), el('div', 'metricValue', display(metric.value)),
-    el('p', 'metricSource', [source, retrievedAt ? new Date(retrievedAt).toLocaleDateString() : 'Current graph'].join(' · ')));
+    el('p', 'metricSource', [source, retrievedAt ? retrievedAt.slice(0,10)+' UTC' : 'Current graph'].join(' · ')));
   const details = el('details', 'profileDisclosure');
   details.append(el('summary', '', 'Formula & inputs'), el('p', '', metric.formula));
   if (metric.note) details.append(el('p', 'profileNote', metric.note));
@@ -109,12 +109,12 @@ function render(paper, record, graph, demo, response, network) {
   }
   header.append(links);
   const stats = el('div','profileStats');
-  for (const [value,label] of [[paper.citations,'Graph citation count'],[paper.references,'Graph reference count'],[network?.depth,'Observed depth'],[network?.reachable.length,'Reachable papers']]) {
+  for (const [value,label] of [[paper.citations,graph?'Graph citation count':'Selected record citations'],[paper.references,graph?'Graph reference count':'Selected record references'],[network?.depth,'Observed depth'],[network?.reachable.length,'Reachable papers']]) {
     const block = el('div','profileStat');
     block.append(el('strong','',display(value)),el('span','',label));
     stats.append(block);
   }
-  header.append(stats,el('p','profileNote','Graph counts reflect the selected record at graph creation; provider snapshots below can differ.'));
+  header.append(stats,el('p','profileNote',graph?'Graph counts reflect the selected record at graph creation; provider snapshots below can differ.':'Counts above reflect the search result; individual provider snapshots below can differ.'));
   content.append(header);
   const nav = el('nav','profileNav');
   nav.setAttribute('aria-label','Paper report sections');
