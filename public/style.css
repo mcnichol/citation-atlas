@@ -51,3 +51,74 @@
   fill: var(--muted);
   font-size: 10px;
 }
+
+/* Long-form paper report, independent from the graph's zoom and position. */
+#paperProfile {
+  width: min(1110px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: var(--page);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+#paperProfile::backdrop { background: #122b35a8; }
+.profileToolbar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  padding: 12px 24px;
+  background: white;
+  border-bottom: 1px solid var(--border);
+}
+#profileStatus { flex: 1; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+#profileContent { max-width: 970px; margin: auto; padding: 22px 28px 44px; }
+.profileHero { background: white; border: 1px solid var(--border); border-radius: 12px; padding: 26px; }
+.profileKicker { margin: 0; font-weight: 700; color: var(--accent-dark); }
+.profileHero h1 { font-size: clamp(23px, 3.3vw, 35px); overflow-wrap: anywhere; }
+.profileMeta, .profileAuthors, .profileNote { color: var(--muted); overflow-wrap: anywhere; }
+.profileMeta, .profileAuthors { margin: 6px 0; }
+.profileLinks { display: flex; flex-wrap: wrap; gap: 8px; margin: 20px 0; }
+.profileLinks a, .sourceCard a { text-decoration: none; color: var(--accent-dark); display: inline-block; }
+.profileStats { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.profileStat { padding: 15px 9px; border-right: 1px solid var(--border); }
+.profileStat:last-child { border-right: 0; }
+.profileStat strong { font-size: 24px; display: block; overflow-wrap: anywhere; }
+.profileStat span, .profileNote, .metricSource { font-size: 12px; }
+.profileNav { display: flex; flex-wrap: wrap; gap: 7px 16px; background: var(--page); padding: 18px 4px; }
+.profileNav a { color: var(--accent-dark); font-size: 12px; font-weight: 650; }
+.profileSection { padding: 22px 24px; border: 1px solid var(--border); border-radius: 11px; background: white; margin-bottom: 14px; scroll-margin-top: 80px; }
+.profileSection h2 { font-size: 21px; margin: 0 0 12px; }
+.profileSection h3 { font-size: 15px; margin: 0 0 6px; }
+.metricGrid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.metricCard, .sourceCard { border: 1px solid var(--border); border-radius: 8px; padding: 14px; min-width: 0; }
+.sourceCard { margin-top: 12px; }
+.metricLabel { color: var(--muted); font-weight: 650; font-size: 13px; }
+.metricValue { font-size: 23px; font-weight: 650; overflow-wrap: anywhere; }
+.metricSource { margin: 2px 0 8px; color: var(--muted); }
+.profileDisclosure { font-size: 12px; margin: 8px 0; }
+.profileDisclosure summary { cursor: pointer; color: var(--accent-dark); font-weight: 650; }
+.profileDisclosure pre { padding: 12px; border-radius: 6px; background: #f1f5f4; max-height: 320px; overflow: auto; white-space: pre; font: 12px/1.5 ui-monospace, monospace; }
+.historyChart { margin: 0 0 16px; }
+.historyChart svg { width: 100%; height: auto; display: block; }
+.result button + button { margin-left: 6px; }
+@media(max-width: 640px) {
+  #paperProfile { width: calc(100% - 12px); max-height: calc(100dvh - 12px); }
+  #profileContent { padding: 12px; }
+  .profileToolbar { padding: 9px; flex-wrap: wrap; }
+  #profileStatus { order: 3; flex-basis: 100%; }
+  .profileHero, .profileSection { padding: 16px; }
+  .profileStats, .metricGrid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .profileStat:nth-child(2) { border: 0; }
+  .profileStat strong { font-size: 18px; }
+  .metricValue { font-size: 19px; }
+  .profileSection { scroll-margin-top: 120px; }
+}
+@media(max-width: 400px) { .metricGrid { grid-template-columns: 1fr; } }

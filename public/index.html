@@ -25,9 +25,17 @@
 <div id="stats" class="stats" hidden></div>
 <div id="graphs" class="graphs"><div class="empty"><svg viewBox="0 0 440 240" aria-hidden="true"><g fill="none" stroke="#cbd9d9" stroke-width="1.7"><path d="M220 30 C220 68 90 68 90 105M220 30 C220 68 220 68 220 105M220 30 C220 68 350 68 350 105"/><path d="M90 105 C90 150 48 150 48 190M90 105 C90 150 132 150 132 190M220 105 C220 150 180 150 180 190M220 105 C220 150 260 150 260 190M350 105 C350 150 308 150 308 190M350 105 C350 150 392 150 392 190"/></g><g fill="#e0eeec" stroke="#80acaa" stroke-width="2"><circle cx="90" cy="105" r="8"/><circle cx="220" cy="105" r="8"/><circle cx="350" cy="105" r="8"/><circle cx="48" cy="190" r="6"/><circle cx="132" cy="190" r="6"/><circle cx="180" cy="190" r="6"/><circle cx="260" cy="190" r="6"/><circle cx="308" cy="190" r="6"/><circle cx="392" cy="190" r="6"/></g><circle cx="220" cy="30" r="13" fill="#19786f"/></svg><h3>Every paper has a history.</h3><p>Find an article and build a citation tree, or load an example to explore the visualization.</p><button class="primary" id="emptyDemo">Explore example</button></div></div>
 <div class="graphFooter"><span>Scroll to zoom · Drag to pan · Select a paper or … for more</span><span id="graphStatus">Ready</span></div>
-<aside id="detail" hidden><div class="section-title"><h2>Paper details</h2><button class="close" id="closeDetail" aria-label="Close details">×</button></div><div id="detailBody"></div></aside>
+
 </section>
 </div>
 <footer>Local research tool <span>•</span> Coverage depends on scholarly index availability. Graphs are bounded by your settings.</footer>
 </main>
+<dialog id="paperProfile" aria-label="Paper analysis">
+  <div class="profileToolbar">
+    <button id="profileClose" class="outline" autofocus>← Back to explorer</button>
+    <span id="profileStatus" role="status"></span>
+    <button id="profileExport" class="outline" disabled>↓ Report JSON</button>
+  </div>
+  <div id="profileContent"></div>
+</dialog>
 </body></html>

@@ -5,7 +5,7 @@ A local single-page research citation explorer. It uses a plain Node.js HTTP ser
 ## Run locally
 
 1. Install **Node.js 20.12 or newer** (a current LTS release is recommended).
-2. Unzip the archive and open a terminal in the `citation-atlas` directory.
+2. Clone the repository and open a terminal in the `citation-atlas` directory.
 3. Run:
 
    ```sh
@@ -15,7 +15,7 @@ A local single-page research citation explorer. It uses a plain Node.js HTTP ser
    Or simply run `node server.mjs`.
 4. Open **http://localhost:8080** in a browser. Click **Load example** for a synthetic offline demonstration of the graph.
 
-The server listens only on loopback (127.0.0.1). Internet access is required for live scholarly queries. Press Ctrl+C to stop the server.
+The server listens only on loopback (127.0.0.1). Internet access is required for uncached scholarly queries. Press Ctrl+C to stop the server.
 
 ## API configuration (optional, recommended)
 
@@ -27,8 +27,9 @@ Copy `.env.example` to `.env`, then fill in the keys you have. The server loads 
 | `SEMANTIC_SCHOLAR_API_KEY` | Authenticated access; [API key information](https://www.semanticscholar.org/product/api) |
 | `CROSSREF_MAILTO` | Contact email for Crossref requests; [Crossref REST API](https://api.crossref.org/swagger-ui/index.html) |
 | `PORT` | Change the listening port (default 8080) |
+| `CITATION_ATLAS_CACHE_DIR` | Optional custom directory for JSON snapshots (default: project `data/cache/`) |
 
-API keys stay on the Node server; do not share the .env file. Keys and service quotas are managed by the respective providers. The app also caches successful requests in memory for 30 minutes. Unauthenticated calls may be heavily throttled.
+API keys stay on the Node server; do not share the .env file. Keys and service quotas are managed by the respective providers. Successful requests and individual paper snapshots are cached on disk for 365 days. Unauthenticated calls may be heavily throttled.
 
 ## Explore
 
@@ -36,8 +37,28 @@ API keys stay on the Node server; do not share the .env file. Keys and service q
 - Select the matching article from the search results. A title search may return several plausible matches.
 - Choose **References · backward** to map papers cited by the root paper and then papers cited by those papers. Or choose **Cited by · forward** to map papers that cite the root, then papers citing those papers.
 - Set recursion depth (1–5), maximum links per expanded paper (1–100) and the global unique-paper budget (10–600 via API; 50–600 in UI). Start small. Click **Build citation tree**.
-- The root is at the top of the vertical tree. Siblings are ranked by indexed citation count (highest first, unknown counts last). Each parent shows up to 15 papers at a time; select the ellipsis for the next or previous page. Ranking and pagination operate on the retrieved graph, independently of its retrieval limits. Each depth row shows the sum of available indexed citation counts and the number of distinct papers at their shortest distance from the root, including papers on hidden pages. Repeated papers and cycles do not add to the totals. Missing counts are shown separately; these sums count citation incidences, not distinct citing articles. The JSON export includes per-root level summaries. Drag to pan, scroll to zoom, or click **Fit view**. Select a node for paper metadata and publisher/DOI/open-access links when available. Google Scholar is offered as a search link, not a scraped data source.
+- The root is at the top of the vertical tree. Siblings are ranked by indexed citation count (highest first, unknown counts last). Each parent shows up to 15 papers at a time; select the ellipsis for the next or previous page. Ranking and pagination operate on the retrieved graph, independently of its retrieval limits. Each depth row shows the sum of available indexed citation counts and the number of distinct papers at their shortest distance from the root, including papers on hidden pages. Repeated papers and cycles do not add to the totals. Missing counts are shown separately; these sums count citation incidences, not distinct citing articles. The JSON export includes per-root level summaries. Drag to pan, scroll to zoom, or click **Fit view**. Select a node for a long-form paper analysis and publisher/DOI/open-access links when available. Google Scholar is offered as a search link, not a scraped data source.
 - Export the full returned graph, root IDs, papers, links, expansion statuses and limits as JSON.
+
+## Paper analysis
+
+Select a paper node (or **View analysis** on a search result) to open a full-length report without losing the tree position. The sections cover citation impact, annual citation dynamics, field-normalized impact, observed network structure, author/research relationships, citation context, transparency, and original provider records.
+
+- Citation counts remain separate by provider. Citation counts per calendar year use the provider count divided by inclusive calendar years from publication through retrieval; partial years are included. OpenAlex provides normalized impact, percentile, and available annual counts. The annual change is the difference between the last two complete available consecutive years; a missing year is unknown. Semantic Scholar provides influential-citation counts and shares where available.
+- Local graph metrics describe unique citing/cited neighbors, reachability in the selected traversal direction, maximum shortest-path depth, maximum level width, and PageRank (citing-to-cited edges, damping 0.85, 60 iterations). They are recomputed from the current bounded graph, not treated as global statistics.
+- OpenAlex institution/topic classifications, open access and retraction flags, Semantic Scholar publication types and Crossref deposited updates are surfaced when returned. These do not establish research rigor or quality. Citation intent, self-citation, disciplinary propagation, betweenness, replication, data/code and full-text assessment are not implemented.
+- Each metric has expandable **Formula & inputs** with original provider values, methodology and limitations. Provider-defined metrics such as FWCI cannot be independently reproduced from a single work response because the reference population is not exposed. Links to provider methodology, raw JSON, timestamps and report JSON export are provided. Null and zero remain distinct. There is no composite quality score.
+- **Look up missing or expired indexes** explicitly requests provider records that are not already fresh, if identifiers permit; a fresh provider record is never requested again simply because the report was opened.
+
+## Local JSON cache
+
+No database is required. The default directory is `data/cache/` (ignored by Git).
+
+- `requests/`: successful scholarly API response snapshots keyed by the request URL without API keys or contact email. Citation-list and search results are separate cache entries because their parameters affect contents.
+- `papers/`: individual provider snapshots indexed by DOI, OpenAlex ID or Semantic Scholar ID as available. Each JSON file contains `key`, UTC ISO 8601 `retrievedAt`, and `value` (provider, normalized paper, raw provider record, calculated metrics and formulas). Aliases can share duplicate snapshots.
+- A snapshot is fresh for exactly **365 × 24 hours** after retrieval. Fresh entries survive server restarts and are read without network access. Reads do not advance the timestamp. Expired entries trigger a refresh on demand; if a paper refresh fails, its previous snapshot is shown as expired. Uncached queries and citation-list parameters still require network access. Successful empty responses are cached; failures are not.
+- Cache writes use temporary files and atomic renames. There is no automatic pruning; stop the server and remove the cache directory to clear stored data. The cache may grow with large searches; it contains research queries and scholarly data, not service credentials. Do not commit or share it inadvertently.
+- Graph-local calculated metrics use the current graph rather than a separate one-year lifetime; graph and report JSON exports preserve those inputs and values.
 
 ## Compare
 
@@ -60,7 +81,9 @@ The node budget is shared among all roots and applied breadth-first, so a capped
 ## Files
 
 - `server.mjs` — local HTTP API and static asset server
-- `scholarly.mjs` — scholarly adapters, record normalization, cache, graph traversal
+- `scholarly.mjs` — scholarly adapters, record normalization, snapshot lookup, graph traversal
+- `cache.mjs`, `metrics.mjs` — persistent JSON storage and provider-specific metric definitions
+- `public/profile.js`, `public/network.mjs` — paper report and graph-local metrics
 - `public/index.html`, `public/style.css`, `public/app.js` — vanilla SPA and D3 tree views
 - `public/vendor/` — bundled D3 distribution and its license
 - `public/demo.json` — clearly labeled synthetic sample graph
@@ -71,6 +94,7 @@ Run `npm test` or `node --test` to check normalization, recursion, shared roots,
 ## API endpoints
 
 - `GET /api/search?q=<DOI-or-query>`: returns matching normalized records and provider warnings.
+- `GET /api/paper?doi=<doi>` (or `oa` / `ss`): returns per-provider raw snapshots, metric definitions and retrieval timestamps. Optional `includeMissing=true` queries missing/expired applicable providers.
 - `POST /api/graph`: accepts `roots` (one to four search records), `depth`, `breadth`, `maxNodes`, `direction` (`references` or `citing`), `provider` (`auto`, `combined`, `OpenAlex`, `Crossref`, or `Semantic Scholar`). Returns graph data and coverage status.
 
 D3.js distribution is included under its ISC license; see `public/vendor/D3-LICENSE.txt`.

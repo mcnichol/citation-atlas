@@ -1,7 +1,9 @@
 import {comparePapersByCitations} from './public/tree.mjs';
+import {JsonCache} from './cache.mjs';
+import {paperMetrics} from './metrics.mjs';
 const OA='https://api.openalex.org/works', CR='https://api.crossref.org/works', SS='https://api.semanticscholar.org/graph/v1/paper';
-const SF='paperId,externalIds,title,year,authors,venue,url,openAccessPdf,citationCount,referenceCount';
-const cache=new Map(), TTL=30*60*1000;
+const SF='paperId,externalIds,title,year,authors,venue,url,openAccessPdf,citationCount,referenceCount,influentialCitationCount,isOpenAccess,publicationTypes';
+const localCache = () => new JsonCache();
 const norm=s=>String(s||'').trim();
 export const doiOf=s=>{let t=norm(s);try{t=decodeURIComponent(t)}catch{};return (t.match(/10\.\d{4,9}\/[\w.()/:;+-]+/i)?.[0]||'').replace(/[.,;]+$/,'').toLowerCase()};
 const oaId=s=>norm(s).match(/(?:^|\/)W\d+(?=$|[/?#])/i)?.[0].replace('/','').toUpperCase();
@@ -11,9 +13,14 @@ let lastSS=0, ssQueue=Promise.resolve();
 async function get(base,path='',params={},signal){
  const url=new URL(base+path);
  for(const [k,v] of Object.entries(params))if(v!==undefined&&v!==null&&v!=='')url.searchParams.set(k,v);
+ // Cache keys describe the scholarly query, never credentials or contact email.
+ url.searchParams.sort();
+ const key=url.href;
+ const store=localCache();
+ const cached=await store.read('requests',key);
+ if(cached)return cached.value;
  if(base===OA&&process.env.OPENALEX_API_KEY)url.searchParams.set('api_key',process.env.OPENALEX_API_KEY);
  if(base===CR&&process.env.CROSSREF_MAILTO)url.searchParams.set('mailto',process.env.CROSSREF_MAILTO);
- const key=url.href; const cached=cache.get(key);if(cached&&Date.now()-cached.at<TTL)return cached.value;
  if(base===SS){const previous=ssQueue;let release;ssQueue=new Promise(r=>release=r);await previous;try{await new Promise(r=>setTimeout(r,Math.max(0,1050-(Date.now()-lastSS))));lastSS=Date.now()}finally{release()}}
  const headers={'Accept':'application/json','User-Agent':'CitationAtlas/1.0'+(process.env.CROSSREF_MAILTO?' (mailto:'+process.env.CROSSREF_MAILTO+')':'')};
  if(base===SS&&process.env.SEMANTIC_SCHOLAR_API_KEY)headers['x-api-key']=process.env.SEMANTIC_SCHOLAR_API_KEY;
@@ -21,7 +28,11 @@ async function get(base,path='',params={},signal){
  try {
   const resp=await fetch(url,{headers,signal:signal?AbortSignal.any([signal,AbortSignal.timeout(12000)]):AbortSignal.timeout(12000)});
   if(!resp.ok)throw new Error(resp.status===429?host+' rate limit reached':host+' returned HTTP '+resp.status);
-  const value=await resp.json();if(cache.size>=2000)cache.delete(cache.keys().next().value);cache.set(key,{at:Date.now(),value});return value;
+  const value=await resp.json();
+  const retrievedAt=new Date().toISOString();
+  await storePaperSnapshots(store,host,value,retrievedAt);
+  await store.write('requests',key,value,retrievedAt);
+  return value;
  }catch(e){if(signal?.aborted)throw signal.reason;throw new Error(e.message==='fetch failed'?host+' is unreachable':e.name==='TimeoutError'?host+' timed out':e.message)}
 }
 function record({doi,oa,ss,title,year,authors,venue,url,openUrl,citations,references,source,raw,unresolved=false}){
@@ -34,15 +45,87 @@ export function fromSS(w){return record({doi:w.externalIds?.DOI,ss:w.paperId,tit
 const clean=r=>{const {raw,...rest}=r;return rest};
 export function merge(a,b){if(!a)return b;if(!b)return a;return {...a,...Object.fromEntries(Object.entries(b).filter(([k,v])=>!['id','raw','sources','unresolved'].includes(k)&&(a[k]==null||a[k]===''||(Array.isArray(a[k])&&!a[k].length)|| (k==='title'&&a.unresolved&&!b.unresolved))&&v!=null)),sources:[...new Set([...a.sources,...b.sources])],raw:{...a.raw,...b.raw},unresolved:a.unresolved&&b.unresolved}}
 function ids(r){return [r.doi&&'doi:'+r.doi,r.oa&&'oa:'+r.oa,r.ss&&'ss:'+r.ss,r.id].filter(Boolean)}
+// Index each retrieved work by its known identifiers, including works discovered
+// in citation lists. The snapshot retains the original provider object and metrics.
+const adapters = { OpenAlex: fromOA, Crossref: fromCR, 'Semantic Scholar': fromSS };
+async function storePaperSnapshots(store, source, response, retrievedAt) {
+ const records = source === 'OpenAlex' ? (response.results ?? [response])
+  : source === 'Crossref' ? (response.message?.items ?? [response.message])
+  : Array.isArray(response.data) ? response.data.map(row => row.citingPaper ?? row.citedPaper ?? row)
+  : [response];
+ for (const raw of records) {
+  if (!raw || !(source === 'OpenAlex' ? raw.id : source === 'Crossref' ? raw.DOI : raw.paperId)) continue;
+  const paper = clean(adapters[source](raw));
+  const value = {source,paper,raw,metrics:paperMetrics(source,raw,retrievedAt)};
+  for (const id of new Set(ids(paper))) {
+   const key = source + ':' + id;
+   const previous = await store.read('papers',key,{allowExpired:true});
+   if (!previous || previous.retrievedAt < retrievedAt) {
+    await store.write('papers',key,value,retrievedAt);
+   }
+  }
+ }
+}
+async function readPaperSnapshots(paper, allowExpired=false) {
+ const store = localCache(), pending = [...new Set(ids(paper))], seen = new Set(), found = new Map();
+ while (pending.length) {
+  const id = pending.shift();
+  if (seen.has(id)) continue;
+  seen.add(id);
+  for (const source of Object.keys(adapters)) {
+   const entry = await store.read('papers',source+':'+id,{allowExpired});
+   if (!entry) continue;
+   if (!found.has(source) || found.get(source).retrievedAt < entry.retrievedAt) found.set(source,entry);
+   for (const alias of ids(entry.value.paper)) if (!seen.has(alias)) pending.push(alias);
+  }
+ }
+ return [...found.values()].map(({value,retrievedAt,expired}) => ({...value,retrievedAt,expired}));
+}
+export async function paperProfile(paper, signal, includeMissing=false) {
+ let snapshots = await readPaperSnapshots(paper);
+ const warnings = [];
+ if (includeMissing) {
+  const known = new Set(snapshots.map(s=>s.source));
+  const identity = Object.assign({},paper);
+  for (const snapshot of snapshots) for (const key of ['doi','oa','ss']) identity[key] ||= snapshot.paper[key];
+  const tasks = [];
+  if (!known.has('OpenAlex') && (identity.oa || identity.doi)) tasks.push(oaGet(identity.oa || 'https://doi.org/'+identity.doi,signal));
+  if (!known.has('Crossref') && identity.doi) tasks.push(crGet(identity.doi,signal));
+  if (!known.has('Semantic Scholar') && (identity.ss || identity.doi)) tasks.push(ssGet(identity.ss || 'DOI:'+identity.doi,signal));
+  const results = await Promise.allSettled(tasks);
+  warnings.push(...results.filter(r=>r.status==='rejected').map(r=>shortErr(r.reason)));
+  snapshots = await readPaperSnapshots(identity);
+ }
+ if (!snapshots.length && !includeMissing) {
+  const query = paper.doi || paper.oa || paper.ss;
+  if (query) {
+   const result = await searchPapers(query,signal);
+   warnings.push(...result.warnings);
+   snapshots = await readPaperSnapshots(paper);
+  }
+ }
+ // Retain historical data when a refresh is unavailable, clearly marked expired.
+ if (!snapshots.length) snapshots = await readPaperSnapshots(paper,true);
+ return {snapshots,warnings};
+}
 function uniq(list){const out=[],lookup=new Map();for(const r of list){const old=ids(r).map(k=>lookup.get(k)).find(x=>x!==undefined);if(old===undefined){const i=out.push(r)-1;ids(r).forEach(k=>lookup.set(k,i))}else{out[old]=merge(out[old],r);ids(out[old]).forEach(k=>lookup.set(k,old))}}return out}
-const oaGet=(id,s)=>get(OA,'/'+encodeURIComponent(id),{},s).then(fromOA);
-const crGet=(doi,s)=>get(CR,'/'+encodeURIComponent(doi),{},s).then(x=>fromCR(x.message));
-const ssGet=(id,s)=>get(SS,'/'+encodeURIComponent(id),{fields:SF},s).then(fromSS);
+async function cachedWork(source, identity, fetchWork) {
+ const snapshots = await readPaperSnapshots(identity);
+ const hit = snapshots.find(snapshot => snapshot.source === source);
+ return hit ? adapters[source](hit.raw) : fetchWork();
+}
+const oaGet=(id,s)=>cachedWork('OpenAlex',{oa:oaId(id),doi:doiOf(id)},()=>get(OA,'/'+encodeURIComponent(id),{},s).then(fromOA));
+const crGet=(doi,s)=>cachedWork('Crossref',{doi:doiOf(doi)},()=>get(CR,'/'+encodeURIComponent(doi),{},s).then(x=>fromCR(x.message)));
+const ssGet=(id,s)=>cachedWork('Semantic Scholar',{doi:doiOf(id),ss:/^[a-f0-9]{40}$/i.test(id)?id:null},()=>get(SS,'/'+encodeURIComponent(id),{fields:SF},s).then(fromSS));
 const shortErr=e=>String(e?.message||e).slice(0,180);
 export async function searchPapers(query,signal){
  const q=norm(query), doi=doiOf(q), oa=oaId(q), ss=q.match(/(?:semanticscholar\.org\/paper\/[^?#]*\/|^)([a-f0-9]{40})(?:[?#]|$)/i)?.[1];
  const arxiv=q.match(/(?:arxiv\.org\/(?:abs|pdf)\/|^arxiv:)([\w.\/-]+?)(?:\.pdf|[?#]|$)/i)?.[1]?.replace(/v\d+$/,'');
  const pmid=q.match(/(?:pubmed\.ncbi\.nlm\.nih\.gov\/|^pmid:)(\d+)/i)?.[1];
+ if(doi||oa||ss){
+  const snapshots=await readPaperSnapshots({doi,oa,ss});
+  if(snapshots.length)return {papers:uniq(snapshots.map(x=>x.paper)).map(clean),warnings:[]};
+ }
  let tasks;
  if(doi)tasks=[oaGet('https://doi.org/'+doi,signal),crGet(doi,signal),ssGet('DOI:'+doi,signal)];
  else if(oa)tasks=[oaGet(oa,signal)];

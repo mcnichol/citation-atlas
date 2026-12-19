@@ -1,5 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { adjacency, project, pageTree, comparePapersByCitations, PAGE_SIZE } from '../public/tree.mjs';
 import { buildGraph } from '../scholarly.mjs';
 
@@ -58,6 +61,9 @@ test('node budget gives precedence to more-cited siblings', async () => {
 test('OpenAlex requests citation order before the outgoing reference cap', async () => {
   const { neighbors, fromOA } = await import('../scholarly.mjs');
   const originalFetch = globalThis.fetch;
+  const originalCache = process.env.CITATION_ATLAS_CACHE_DIR;
+  const directory = await mkdtemp(join(tmpdir(),'atlas-tree-test-'));
+  process.env.CITATION_ATLAS_CACHE_DIR = directory;
   const root = fromOA({
     id: 'https://openalex.org/W999991',
     display_name: 'Test root',
@@ -84,6 +90,9 @@ test('OpenAlex requests citation order before the outgoing reference cap', async
     assert.equal(result.limited, true);
   } finally {
     globalThis.fetch = originalFetch;
+    if (originalCache === undefined) delete process.env.CITATION_ATLAS_CACHE_DIR;
+    else process.env.CITATION_ATLAS_CACHE_DIR = originalCache;
+    await rm(directory,{recursive:true,force:true});
   }
 });
 

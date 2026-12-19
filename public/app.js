@@ -1,4 +1,5 @@
 import { adjacency, project, pageTree, PAGE_SIZE } from './tree.mjs';
+import { openProfile } from './profile.js';
 const $=id=>document.getElementById(id);
 const D=d3;
 let mode='single',selected=[],graph=null,demo=false,controller=null,searchController=null,fitters=[];
@@ -32,7 +33,7 @@ $('searchForm').onsubmit=async e=>{
    if(selected.some(x=>x.id.startsWith('demo:')))selected=[];
    if(mode==='single')selected=[p];else if(!selected.some(x=>x.id===p.id)&&selected.length<4)selected.push(p);else if(selected.length>=4){$('searchStatus').textContent='Select at most four papers. Remove one to add another.';return}
    renderSelection();$('results').replaceChildren();$('searchStatus').textContent='Paper selected.';$('query').value='';
-  };row.append(btn);$('results').append(row)}
+  };const view=make('button','','View analysis');view.onclick=()=>openProfile(p);row.append(btn,view);$('results').append(row)}
  }catch(err){if(err.name!=='AbortError')$('searchStatus').textContent=err.message}
  finally{if(searchController===local){$('searchStatus').classList.remove('working');searchController=null}}
 };
@@ -46,19 +47,8 @@ $('build').onclick=async()=>{
 };
 $('cancel').onclick=()=>controller?.abort();
 function details(n,shared,repeat){
- $('detail').hidden=false;const p=n.paper;const body=$('detailBody');body.replaceChildren(make('h3','',p.title));
- const meta=[p.year,p.venue].filter(Boolean).join(' · ');if(meta)body.append(make('p','',meta));
- if(p.authors?.length)body.append(make('p','',p.authors.join(', ')));
- body.append(make('p','', 'Indexed citations: '+number(p.citations)+' · References: '+number(p.references)),make('p','', 'Sources: '+(p.sources?.join(', ')||'Unknown')),make('p','', 'Expansion: '+n.status+(n.knownChildren!=null?' · '+number(n.knownChildren)+' known links':'')));
- if(shared)body.append(make('p','','This paper appears in multiple root networks.'));
- if(repeat)body.append(make('p','','Repeated occurrence; expanded only once per tree.'));
- if(p.doi)body.append(make('p','','DOI: '+p.doi));
- if(p.unresolved)body.append(make('p','','Incomplete reference metadata; a reading link may be unavailable.'));
- const links=make('div','detailsLinks');
- for(const [name,url] of [['Read open-access version ↗',p.openUrl],['Open paper / publisher ↗',p.url],['DOI resolver ↗',p.doi?'https://doi.org/'+p.doi:null],['Find on Google Scholar ↗',demo?null:'https://scholar.google.com/scholar?q='+encodeURIComponent(p.title)]]){if(!safe(url))continue;const a=make('a','',name);a.href=safe(url);a.target='_blank';a.rel='noopener noreferrer';links.append(a)}
- if(demo)body.append(make('p','','Example data is synthetic, not a real bibliographic record.'));body.append(links);
+ openProfile({...n.paper,id:n.id},{record:{...n,shared,repeat},graph,demo});
 }
-$('closeDetail').onclick=()=>$('detail').hidden=true;
 // A vertical tree shows one ranked page of siblings per parent. Zoom and page
 // state are local to each comparison panel.
 function renderPanelTree(svg, projection, nodes, shared, minus, plus, focusRoot) {
@@ -271,7 +261,7 @@ function renderPanelTree(svg, projection, nodes, shared, minus, plus, focusRoot)
   fitters.push({ measure, fit });
 }
 function renderGraph(){
- $('detail').hidden=true;const g=graph, nodes=new Map(g.nodes.map(n=>[n.id,n])),adj=adjacency(g),projections=g.roots.map(id=>project(id,adj,nodes,g.options.depth)),occ=new Map();
+ const g=graph, nodes=new Map(g.nodes.map(n=>[n.id,n])),adj=adjacency(g),projections=g.roots.map(id=>project(id,adj,nodes,g.options.depth)),occ=new Map();
  projections.forEach(p=>p.seen.forEach(id=>occ.set(id,(occ.get(id)||0)+1)));
  g.levelSummaries=projections.map((p,index)=>({root:g.roots[index],levels:p.levelSummaries}));
  const shared=new Set([...occ].filter(([,v])=>v>1).map(([id])=>id));

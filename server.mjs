@@ -2,10 +2,10 @@ import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {searchPapers,buildGraph,doiOf} from './scholarly.mjs';
+import {searchPapers,buildGraph,doiOf,paperProfile} from './scholarly.mjs';
 try{process.loadEnvFile?.('.env')}catch(e){if(e.code!=='ENOENT')console.warn('Could not load .env:',e.message)}
 const dir=path.dirname(fileURLToPath(import.meta.url));
-const staticFiles={'/':'public/index.html','/app.js':'public/app.js','/tree.mjs':'public/tree.mjs','/style.css':'public/style.css','/d3.js':'public/vendor/d3.min.js','/demo.json':'public/demo.json'};
+const staticFiles={'/':'public/index.html','/app.js':'public/app.js','/tree.mjs':'public/tree.mjs','/profile.js':'public/profile.js','/network.mjs':'public/network.mjs','/style.css':'public/style.css','/d3.js':'public/vendor/d3.min.js','/demo.json':'public/demo.json'};
 const types={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.mjs':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8'};
 const json=(res,status,data)=>{if(!res.destroyed&&!res.writableEnded){res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(data))}};
 async function body(req){let b='';for await(const c of req){b+=c;if(b.length>100000)throw new Error('Request too large')}return JSON.parse(b)}
@@ -20,6 +20,13 @@ const server=http.createServer(async(req,res)=>{
   if(req.method==='GET'&&url.pathname==='/api/search'){
    const q=url.searchParams.get('q')?.trim();if(!q||q.length>1000)return json(res,400,{error:'Enter a DOI, article title, citation or link (up to 1,000 characters).'});
    return json(res,200,await searchPapers(q,signal));
+  }
+  if(req.method==='GET'&&url.pathname==='/api/paper'){
+   const doi=doiOf(url.searchParams.get('doi'));
+   const oa=/^W\d+$/.test(url.searchParams.get('oa')||'')?url.searchParams.get('oa'):null;
+   const ss=/^[a-f0-9]{40}$/i.test(url.searchParams.get('ss')||'')?url.searchParams.get('ss'):null;
+   if(!(doi||oa||ss))return json(res,400,{error:'A DOI or indexed paper ID is required.'});
+   return json(res,200,await paperProfile({doi,oa,ss},signal,url.searchParams.get('includeMissing')==='true'));
   }
   if(req.method==='POST'&&url.pathname==='/api/graph'){
    if(!req.headers['content-type']?.startsWith('application/json'))return json(res,415,{error:'Expected application/json'});
