@@ -64,17 +64,48 @@ $('closeDetail').onclick=()=>$('detail').hidden=true;
 function renderPanelTree(svg, projection, nodes, shared, minus, plus, focusRoot) {
   const pages = new Map();
   const layer = svg.append('g');
+  // The totals rail stays at a readable screen size as the tree zooms and pans.
+  const railWidth = 150;
+  const rail = svg.append('g').attr('class', 'level-totals');
+  const railBackground = rail.append('rect').attr('class', 'level-totals-background')
+    .attr('x', 0).attr('y', 0).attr('width', railWidth);
+  const railRows = rail.selectAll('g.level-total')
+    .data(projection.levelSummaries, level => level.depth).join('g')
+    .attr('class', 'level-total').attr('data-depth', level => level.depth)
+    .attr('data-citation-sum', level => level.citationSum)
+    .attr('data-paper-count', level => level.papers)
+    .attr('data-unknown-count', level => level.unknown)
+    .attr('role', 'group')
+    .attr('aria-label', level => 'Level ' + level.depth + ': ' + level.papers
+      + ' distinct papers, ' + level.citationSum + ' known indexed citations, '
+      + level.unknown + ' paper citation counts unavailable');
+  railRows.append('text').attr('class', 'level-name').attr('x', 12).attr('y', -16)
+    .text(level => level.depth === 0 ? 'ROOT · LEVEL 0' : 'LEVEL ' + level.depth);
+  railRows.append('text').attr('class', 'level-sum').attr('x', 12).attr('y', 0)
+    .text(level => !level.known && level.unknown ? '— citations' : number(level.citationSum) + ' citations');
+  railRows.append('text').attr('class', 'level-meta').attr('x', 12).attr('y', 15)
+    .text(level => level.papers + (level.papers === 1 ? ' paper' : ' papers')
+      + (level.unknown ? ' · ' + level.unknown + ' unknown' : ''));
+  railRows.append('title').text(level => 'Sum of indexed citation counts for distinct papers at '
+    + 'their shortest depth, including hidden pages. ' + level.unknown
+    + ' paper(s) have unknown counts. This is not a count of distinct citing articles.');
+
   const layout = D.tree().nodeSize([158, 112]);
   const cardWidth = 142;
   const cardHeight = 66;
   let bounds, hierarchy;
   const verticalLink = D.linkVertical().x(point => point.x).y(point => point.y);
-  function semanticZoom(scale) {
+  function updateRail(transform, gap) {
+    railBackground.attr('height', svg.node().clientHeight || 510);
+    railRows.attr('transform', level => 'translate(0,' + (transform.y + level.depth * gap * transform.k) + ')');
+  }
+  function semanticZoom(scale, transform = D.zoomTransform(svg.node())) {
     const compact = scale < 0.65;
     layer.classed('compact-tree', compact);
     // In an overview the horizontal scale can be very small. Retain a useful
     // vertical gap so levels and links don't collapse into one narrow strip.
     const gap = Math.max(112, 65 / scale);
+    updateRail(transform, gap);
     layer.selectAll('g.node').attr('transform', node =>
       'translate(' + node.x + ',' + node.depth * gap + ')');
     layer.selectAll('path.link').attr('d', link => verticalLink({
@@ -92,7 +123,7 @@ function renderPanelTree(svg, projection, nodes, shared, minus, plus, focusRoot)
   }
   const zoom = D.zoom().scaleExtent([0.015, 4]).on('zoom', event => {
     layer.attr('transform', event.transform);
-    semanticZoom(event.transform.k);
+    semanticZoom(event.transform.k, event.transform);
   });
   svg.call(zoom);
   minus.onclick = () => svg.call(zoom.scaleBy, 1 / 1.35);
@@ -100,7 +131,7 @@ function renderPanelTree(svg, projection, nodes, shared, minus, plus, focusRoot)
   focusRoot.onclick = () => {
     const width = svg.node().clientWidth || 500;
     // Root-centered readable detail; Fit view restores the ranked overview.
-    svg.call(zoom.transform, D.zoomIdentity.translate(width / 2, 52).scale(1));
+    svg.call(zoom.transform, D.zoomIdentity.translate(railWidth + (width - railWidth) / 2, 52).scale(1));
   };
 
   function render(anchorKey) {
@@ -229,12 +260,12 @@ function renderPanelTree(svg, projection, nodes, shared, minus, plus, focusRoot)
   });
   const measure = () => {
     const { width, height, treeWidth, treeHeight } = dimensions();
-    return Math.max(0.015, Math.min(1, (width - 12) / treeWidth, (height - 12) / treeHeight));
+    return Math.max(0.015, Math.min(1, (width - railWidth - 12) / treeWidth, (height - 28) / treeHeight));
   };
   const fit = scale => {
     const { width, treeWidth } = dimensions();
     svg.call(zoom.transform, D.zoomIdentity
-      .translate((width - treeWidth * scale) / 2 - bounds.left * scale, 6 - bounds.top * scale)
+      .translate(railWidth + (width - railWidth - treeWidth * scale) / 2 - bounds.left * scale, Math.max(33, 6 - bounds.top * scale))
       .scale(scale));
   };
   fitters.push({ measure, fit });
@@ -242,9 +273,10 @@ function renderPanelTree(svg, projection, nodes, shared, minus, plus, focusRoot)
 function renderGraph(){
  $('detail').hidden=true;const g=graph, nodes=new Map(g.nodes.map(n=>[n.id,n])),adj=adjacency(g),projections=g.roots.map(id=>project(id,adj,nodes,g.options.depth)),occ=new Map();
  projections.forEach(p=>p.seen.forEach(id=>occ.set(id,(occ.get(id)||0)+1)));
+ g.levelSummaries=projections.map((p,index)=>({root:g.roots[index],levels:p.levelSummaries}));
  const shared=new Set([...occ].filter(([,v])=>v>1).map(([id])=>id));
  $('viewTitle').textContent=g.roots.length>1?'Citation comparison':'Citation map';
- $('viewSubtitle').textContent=(demo?'Synthetic example · ':'')+(g.options.direction==='citing'?'Incoming citations (cited by)':'Outgoing citations (references)')+' · '+g.options.depth+' levels max · '+g.options.breadth+' retrieved per paper · ranked by citation count';
+ $('viewSubtitle').textContent=(demo?'Synthetic example · ':'')+(g.options.direction==='citing'?'Incoming citations (cited by)':'Outgoing citations (references)')+' · '+g.options.depth+' levels max · '+g.options.breadth+' retrieved per paper · ranked by citation count · level totals include hidden pages';
  const capped=g.nodes.filter(n=>['branch limit','node limit','unavailable','partial index'].includes(n.status)).length;
  let notes=[];if(demo)notes.push('Illustrative dataset only. Search for a paper to retrieve live scholarly data.');else if(capped||g.warnings.length)notes.push('Partial coverage: '+capped+' papers limited or unavailable. '+g.warnings.join(' · '));if(g.options.provider==='combined')notes.push('Combined sources are deduplicated where identifiers match; missing identifiers can cause duplicates.');
  notice(notes.join('\n'));

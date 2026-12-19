@@ -21,12 +21,25 @@ export function adjacency(graph) {
 // its ordinal. Repeated papers are terminal occurrences, never recursive cycles.
 export function project(root, adj, nodes, depthLimit) {
   const seen = new Set([root]);
-  const levels = new Map([[0, 1]]);
+  const levels = new Map([[0, { depth: 0, papers: 0, known: 0, unknown: 0, citationSum: 0 }]]);
+  function ensureLevel(depth) {
+    if (!levels.has(depth)) levels.set(depth, { depth, papers: 0, known: 0, unknown: 0, citationSum: 0 });
+    return levels.get(depth);
+  }
   let deepest = 0;
   const top = { id: root, key: root, depth: 0, children: [] };
   const queue = [top];
   for (let i = 0; i < queue.length; i++) {
     const parent = queue[i];
+    const level = ensureLevel(parent.depth);
+    level.papers++;
+    const citations = nodes.get(parent.id)?.paper?.citations;
+    if (Number.isFinite(citations) && citations >= 0) {
+      level.known++;
+      level.citationSum += citations;
+    } else {
+      level.unknown++;
+    }
     if (parent.depth >= depthLimit) continue;
     const children = [...new Set(adj.get(parent.id) || [])]
       .filter(id => nodes.has(id))
@@ -38,15 +51,16 @@ export function project(root, adj, nodes, depthLimit) {
         depth: parent.depth + 1, repeat, children: []
       };
       parent.children.push(child);
+      ensureLevel(child.depth);
       if (!repeat) {
         seen.add(id);
         queue.push(child);
-        levels.set(child.depth, (levels.get(child.depth) || 0) + 1);
         deepest = Math.max(deepest, child.depth);
       }
     });
   }
-  return { top, seen, deepest, width: Math.max(1, ...levels.values()) };
+  const levelSummaries = [...levels.values()].sort((a, b) => a.depth - b.depth);
+  return { top, seen, deepest, width: Math.max(1, ...levelSummaries.map(level => level.papers)), levelSummaries };
 }
 
 // Each parent has an independent page. Returning a page does not change

@@ -24,3 +24,30 @@
 .chart .compact-tree .node-rank { font-weight: 750; }
 .zoomButtons button:first-child { font-size: 11px; }
 .chart .link { vector-effect: non-scaling-stroke; }
+
+/* The fixed level rail moves only vertically with the tree, not with its zoom. */
+.level-totals-background {
+  fill: #f8faf9;
+  stroke: #dce7e5;
+  stroke-width: 1px;
+}
+.level-total text {
+  font-family: inherit;
+  pointer-events: none;
+}
+.level-total .level-name {
+  fill: var(--muted);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .7px;
+}
+.level-total .level-sum {
+  fill: var(--accent-dark);
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.level-total .level-meta {
+  fill: var(--muted);
+  font-size: 10px;
+}

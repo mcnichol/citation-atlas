@@ -86,3 +86,35 @@ test('OpenAlex requests citation order before the outgoing reference cap', async
     globalThis.fetch = originalFetch;
   }
 });
+
+test('level totals sum distinct papers at their shortest depth, including hidden pages', () => {
+  const { nodes, links } = fixture();
+  const result = project('root', adjacency({ links }), nodes, 3);
+  assert.deepEqual(result.levelSummaries, [
+    { depth: 0, papers: 1, known: 1, unknown: 0, citationSum: 999 },
+    { depth: 1, papers: 34, known: 33, unknown: 1, citationSum: 5280 },
+    { depth: 2, papers: 1, known: 1, unknown: 0, citationSum: 8 },
+    { depth: 3, papers: 0, known: 0, unknown: 0, citationSum: 0 }
+  ]);
+  const before = JSON.stringify(result.levelSummaries);
+  pageTree(result.top, new Map([['root', 2]]));
+  assert.equal(JSON.stringify(result.levelSummaries), before);
+});
+
+test('a shared or repeated paper is counted once per root', () => {
+  const nodes = new Map([
+    ['root', { paper: paper('root', 0) }],
+    ['a', { paper: paper('a', 20) }],
+    ['b', { paper: paper('b', 15) }],
+    ['shared', { paper: paper('shared', 500) }]
+  ]);
+  const links = [
+    { source: 'root', target: 'a' }, { source: 'root', target: 'b' },
+    { source: 'a', target: 'shared' }, { source: 'b', target: 'shared' },
+    { source: 'shared', target: 'a' }
+  ];
+  const summaries = project('root', adjacency({ links }), nodes, 3).levelSummaries;
+  assert.equal(summaries[2].papers, 1);
+  assert.equal(summaries[2].citationSum, 500);
+  assert.equal(summaries[3].citationSum, 0);
+});
